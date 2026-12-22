@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>កាលវិភាគសិក្សាប្រចាំសប្តាហ៍ A3Y2 - RUPP</title>
+  <!-- Google Fonts: Kantumruy Pro (Khmer) + Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-base: #f8fafc;
+      --text-main: #0f172a;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Kantumruy Pro', 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f0fdfa 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+    }
+
+    /* Fixed Scroll Progress Bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, #3b82f6, #6366f1, #ec4899, #14b8a6);
+      transition: width 0.1s ease-out;
+    }
+
+    /* Keyframe Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes floatBlob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(22px, -16px) scale(1.08); }
+      66% { transform: translate(-16px, 18px) scale(0.95); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(99, 102, 241, 0); }
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalScaleIn {
+      from { opacity: 0; transform: scale(0.93) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Flowing Aurora Gradient Header */
+    .hero-banner {
+      background: linear-gradient(120deg, #1e1b4b, #312e81, #1d4ed8, #4f46e5, #6d28d9, #0f766e);
+      background-size: 320% 320%;
+      animation: gradientShift 14s ease infinite;
+    }
+
+    .header-shimmer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .header-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.9), rgba(255, 255, 255, 0.95), transparent);
+      animation: shimmerSweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .glow-blob-1 { animation: floatBlob 12s ease-in-out infinite; }
+    .glow-blob-2 { animation: floatBlob 15s ease-in-out infinite reverse; }
+    .glow-blob-3 { animation: floatBlob 18s ease-in-out infinite 2s; }
+
+    /* Staggered Entrance */
+    .animate-in {
+      animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .delay-1 { animation-delay: 0.08s; }
+    .delay-2 { animation-delay: 0.16s; }
+    .delay-3 { animation-delay: 0.24s; }
+
+    /* Schedule Card Hover & Diagonal Shimmer Sweep */
+    .schedule-item {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.26s ease,
+                  opacity 0.22s ease,
+                  filter 0.22s ease;
+    }
+    .schedule-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      pointer-events: none;
+      transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .schedule-item:hover::before { left: 140%; }
+    .schedule-item:hover { transform: translateY(-3px) scale(1.015); z-index: 6; }
+    .schedule-item:active { transform: translateY(-1px) scale(0.99); }
+    .schedule-item.dimmed { opacity: 0.16; filter: grayscale(80%); transform: scale(0.97); }
+    .schedule-item.highlighted { transform: translateY(-1px); box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.16); }
+
+    /* Category Glow Shadows */
+    .cat-rupp:hover { box-shadow: 0 10px 22px -5px rgba(37, 99, 235, 0.28); }
+    .cat-language:hover { box-shadow: 0 10px 22px -5px rgba(13, 148, 136, 0.28); }
+    .cat-coding:hover { box-shadow: 0 10px 22px -5px rgba(79, 70, 229, 0.30); }
+    .cat-uxui:hover { box-shadow: 0 10px 22px -5px rgba(225, 29, 72, 0.28); }
+    .cat-rest:hover { box-shadow: 0 8px 18px -4px rgba(71, 85, 105, 0.20); }
+
+    /* Today Column Breathing Glow & Active Row */
+    .today-header {
+      background: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%) !important;
+      color: #3730a3 !important;
+      animation: pulseGlow 2.8s ease-in-out infinite;
+    }
+    .today-cell { background-color: rgba(238, 242, 255, 0.48); }
+    .active-row > td:first-child {
+      background: linear-gradient(90deg, #e0e7ff, #eef2ff) !important;
+      color: #3730a3 !important;
+      border-left: 3px solid #4f46e5;
+    }
+
+    /* Rule Icon Bounce on Hover */
+    @keyframes iconBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.12); }
+    }
+    .rule-card:hover .rule-icon {
+      animation: iconBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Modal Animations */
+    .modal-backdrop { animation: modalFadeIn 0.22s ease both; }
+    .modal-panel { animation: modalScaleIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    /* Reduced Motion Support */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Clean A4 Landscape Print Styling */
+    @page {
+      size: A4 landscape;
+      margin: 6mm;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print, #scroll-progress, #scroll-top-btn, #detail-modal, .glow-blob-1, .glow-blob-2, .glow-blob-3, .header-shimmer {
+        display: none !important;
+      }
+      #weekly-view { display: block !important; }
+      #daily-view { display: none !important; }
+      .page-wrapper {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .hero-banner {
+        background: #1e1b4b !important;
+        padding: 8px 14px !important;
+        border-radius: 10px !important;
+        margin-bottom: 8px !important;
+      }
+      table {
+        font-size: 8.5px !important;
+      }
+      th, td {
+        padding: 3px 4px !important;
+      }
+      .schedule-item {
+        padding: 3px 5px !important;
+        box-shadow: none !important;
+        transform: none !important;
+      }
+      .animate-in {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fixed Scroll Progress Bar -->
+  <div id="scroll-progress" class="no-print"></div>
+
+  <div class="page-wrapper max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- Aurora Gradient Header Banner -->
+    <header class="hero-banner relative overflow-hidden rounded-3xl text-white p-5 sm:p-7 shadow-xl shadow-indigo-950/15 animate-in">
+      <div class="glow-blob-1 pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full bg-white/10 blur-3xl"></div>
+      <div class="glow-blob-2 pointer-events-none absolute -bottom-20 right-10 w-72 h-72 rounded-full bg-cyan-400/20 blur-3xl"></div>
+      <div class="glow-blob-3 pointer-events-none absolute top-10 right-1/3 w-48 h-48 rounded-full bg-pink-400/20 blur-3xl"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-semibold tracking-wide mb-2.5">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+            </span>
+            <span id="live-clock-text">Phnom Penh • Loading...</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug">
+            កាលវិភាគសិក្សាប្រចាំសប្តាហ៍ – A3Y2 (RUPP)
+          </h1>
+          <p class="mt-1 text-xs sm:text-sm text-indigo-100/95 font-medium">
+            Computer Science &amp; Engineering (ឆ្នាំទី ២, ជំនាន់ទី ២៩) • ២៦ តុលា ២០២៦ – ២៧ កុម្ភៈ ២០២៧ • បន្ទប់ 203 (Lab 202) អគារ B
+          </p>
+        </div>
+
+        <div class="no-print flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex rounded-xl bg-white/15 backdrop-blur-md p-1 border border-white/20">
+            <button id="btn-weekly" type="button" onclick="switchView('weekly')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-950 shadow transition-all cursor-pointer">
+              Weekly Table
+            </button>
+            <button id="btn-daily" type="button" onclick="switchView('daily')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/10 transition-all cursor-pointer">
+              Daily Cards
+            </button>
+          </div>
+          <button
+            type="button"
+            onclick="window.print()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.97] text-slate-950 text-xs sm:text-sm font-bold shadow-lg shadow-amber-500/25 transition-all cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Print / Save A4 PDF</span>
+          </button>
+        </div>
+      </div>
+      <div class="header-shimmer no-print"></div>
+    </header>
+
+    <!-- Controls: Category Filter Pills & Instant Search -->
+    <section class="no-print mt-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3.5 shadow-sm animate-in delay-1">
+      <div id="filter-pills" class="flex flex-wrap items-center gap-2"></div>
+      <div class="relative w-full lg:w-72">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          oninput="handleSearch(this.value)"
+          placeholder="ស្វែងរកមុខវិជ្ជា ឬគ្រូ... (Search)"
+          class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/80 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
+        />
+      </div>
+    </section>
+
+    <!-- Weekly Table View -->
+    <main id="weekly-view" class="mt-4 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-3xl shadow-sm overflow-hidden animate-in delay-2">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse min-w-[1050px] text-left">
+          <thead id="schedule-thead"></thead>
+          <tbody id="schedule-tbody" class="divide-y divide-slate-200/80 text-[11px]"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Daily Card View (Mobile-Friendly) -->
+    <section id="daily-view" class="hidden mt-4 animate-in delay-2">
+      <div id="day-tabs" class="flex gap-2 overflow-x-auto pb-2 mb-3"></div>
+      <div id="daily-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- Non-Negotiable Rules -->
+    <section class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 animate-in delay-3">
+      <div class="rule-card rounded-2xl bg-white/90 border border-blue-200/80 p-3.5 shadow-sm hover:shadow-md transition-all">
+        <div class="flex items-center gap-2 text-blue-700 font-bold text-xs sm:text-sm mb-1">
+          <span class="rule-icon inline-block">🎯</span>
+          <span>Zero-skip core</span>
+        </div>
+        <p class="text-[11.5px] text-slate-600 leading-relaxed">ចូលរៀន RUPP, ចិន, ELP និង Full-Stack ជាចម្បងជានិច្ច។</p>
+      </div>
+      <div class="rule-card rounded-2xl bg-white/90 border border-rose-200/80 p-3.5 shadow-sm hover:shadow-md transition-all">
+        <div class="flex items-center gap-2 text-rose-700 font-bold text-xs sm:text-sm mb-1">
+          <span class="rule-icon inline-block">🔄</span>
+          <span>ឆ្លាស់ថ្ងៃ (23:45-01:00)</span>
+        </div>
+        <p class="text-[11.5px] text-slate-600 leading-relaxed">ចន្ទ/ពុធ/សុក្រ = UX/UI • អង្គារ/ព្រហ/សៅរ៍ = Coding។</p>
+      </div>
+      <div class="rule-card rounded-2xl bg-white/90 border border-indigo-200/80 p-3.5 shadow-sm hover:shadow-md transition-all">
+        <div class="flex items-center gap-2 text-indigo-700 font-bold text-xs sm:text-sm mb-1">
+          <span class="rule-icon inline-block">💻</span>
+          <span>Lab-first rule</span>
+        </div>
+        <p class="text-[11.5px] text-slate-600 leading-relaxed">ថ្ងៃសុក្រ ផ្តោតលើ Lab 202 (DB &amp; Core Java) មុនគេ។</p>
+      </div>
+      <div class="rule-card rounded-2xl bg-white/90 border border-teal-200/80 p-3.5 shadow-sm hover:shadow-md transition-all">
+        <div class="flex items-center gap-2 text-teal-700 font-bold text-xs sm:text-sm mb-1">
+          <span class="rule-icon inline-block">🌙</span>
+          <span>Sleep guard</span>
+        </div>
+        <p class="text-[11.5px] text-slate-600 leading-relaxed">បិទអេក្រង់ម៉ោង 01:00 AM (អាទិត្យ 12:00 AM)។</p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-5 pt-3 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+      <span>កាលវិភាគសិក្សាប្រចាំសប្តាហ៍ A3Y2 (RUPP) — Computer Science &amp; Engineering</span>
+      <span>Page 1 of 1</span>
+    </footer>
+  </div>
+
+  <!-- Click-to-Inspect Detail Modal -->
+  <div id="detail-modal" class="no-print hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm modal-backdrop" onclick="if (event.target === this) closeDetailModal()">
+    <div class="modal-panel relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-slate-100">
+      <button type="button" onclick="closeDetailModal()" aria-label="Close modal" class="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Scroll to Top Button -->
+  <button
+    id="scroll-top-btn"
+    type="button"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    aria-label="Scroll to top"
+    class="no-print opacity-0 pointer-events-none translate-y-3 fixed bottom-5 right-5 z-40 inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/30 hover:scale-110 active:scale-95 transition-all cursor-pointer"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <script>
+    const CATEGORIES = {
+      rupp: {
+        label: 'RUPP',
+        icon: '🎓',
+        card: 'cat-rupp bg-gradient-to-br from-blue-50 to-sky-50 border border-blue-200 text-blue-950',
+        badge: 'bg-blue-100 text-blue-800',
+        pillActive: 'bg-blue-600 text-white border-blue-600 shadow-sm',
+        pillIdle: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
+      },
+      language: {
+        label: 'ភាសា & Research',
+        icon: '🌐',
+        card: 'cat-language bg-gradient-to-br from-teal-50 to-emerald-50 border border-teal-200 text-teal-950',
+        badge: 'bg-teal-100 text-teal-800',
+        pillActive: 'bg-teal-600 text-white border-teal-600 shadow-sm',
+        pillIdle: 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100'
+      },
+      coding: {
+        label: 'Coding / Full-Stack',
+        icon: '💻',
+        card: 'cat-coding bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200 text-indigo-950',
+        badge: 'bg-indigo-100 text-indigo-800',
+        pillActive: 'bg-indigo-600 text-white border-indigo-600 shadow-sm',
+        pillIdle: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+      },
+      uxui: {
+        label: 'UX/UI Design',
+        icon: '🎨',
+        card: 'cat-uxui bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 text-rose-950',
+        badge: 'bg-rose-100 text-rose-800',
+        pillActive: 'bg-rose-600 text-white border-rose-600 shadow-sm',
+        pillIdle: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+      },
+      rest: {
+        label: 'សម្រាក / ធ្វើដំណើរ',
+        icon: '☕',
+        card: 'cat-rest bg-slate-50 border border-slate-200 text-slate-700',
+        badge: 'bg-slate-200 text-slate-700',
+        pillActive: 'bg-slate-700 text-white border-slate-700 shadow-sm',
+        pillIdle: 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+      }
+    };
+
+    const DAYS = [
+      { key: 'mon', km: 'ចន្ទ', en: 'Mon' },
+      { key: 'tue', km: 'អង្គារ', en: 'Tue' },
+      { key: 'wed', km: 'ពុធ', en: 'Wed' },
+      { key: 'thu', km: 'ព្រហស្បតិ៍', en: 'Thu' },
+      { key: 'fri', km: 'សុក្រ', en: 'Fri' },
+      { key: 'sat', km: 'សៅរ៍', en: 'Sat' },
+      { key: 'sun', km: 'អាទិត្យ', en: 'Sun (18:00-00:00)' }
+    ];
+
+    const SCHEDULE_DATA = [
+      {
+        time: '07:00-08:00',
+        mon: [{ title: 'រៀបចំខ្លួនពេលព្រឹក', cat: 'rest' }],
+        tue: [{ title: 'រៀបចំខ្លួនពេលព្រឹក', cat: 'rest' }],
+        wed: [{ title: 'រៀបចំខ្លួនពេលព្រឹក', cat: 'rest' }],
+        thu: [{ title: 'រៀបចំខ្លួនពេលព្រឹក', cat: 'rest' }],
+        fri: [{ title: 'រៀបចំខ្លួនពេលព្រឹក', cat: 'rest' }],
+        sat: [{ title: 'រៀបចំខ្លួនពេលព្រឹក', cat: 'rest' }],
+        sun: [{ title: 'សម្រាក / ទំនេរ', cat: 'rest' }]
+      },
+      {
+        time: '08:00-09:45',
+        mon: [{ title: 'ត្រៀម Core Java', sub: 'OOP/this/Arrays', cat: 'rupp' }],
+        tue: [{ title: 'អនុវត្ត DSA I', sub: 'Complexity & Recurrence', cat: 'rupp' }],
+        wed: [{ title: 'អាន/សរសេរអង់គ្លេស & ពាក្យសព្ទ', cat: 'language' }],
+        thu: [{ title: 'ដ្យាក្រាម & ពិធីការ Data Comm.', cat: 'rupp' }],
+        fri: [{ title: 'ត្រៀម Lab SQL', sub: 'Database Design', cat: 'rupp' }],
+        sat: [{ title: 'ពិនិត្យមេរៀន Computer Architecture', cat: 'rupp' }],
+        sun: [{ title: 'សម្រាក / ទំនេរ', cat: 'rest' }]
+      },
+      {
+        time: '10:00-11:00',
+        mon: [{ title: 'រៀនភាសាចិន', cat: 'language' }],
+        tue: [{ title: 'រៀនភាសាចិន', cat: 'language' }],
+        wed: [{ title: 'រៀនភាសាចិន', cat: 'language' }],
+        thu: [{ title: 'រៀនភាសាចិន', cat: 'language' }],
+        fri: [{ title: 'រៀនភាសាចិន', cat: 'language' }],
+        sat: [{ title: 'ហ្វឹកហាត់ពាក្យ & សួរចិន', cat: 'language' }],
+        sun: [{ title: 'សម្រាក / ទំនេរ', cat: 'rest' }]
+      },
+      {
+        time: '11:30-13:00',
+        mon: [{ title: 'English ELP', cat: 'language' }],
+        tue: [{ title: 'English ELP', cat: 'language' }],
+        wed: [{ title: 'English ELP', cat: 'language' }],
+        thu: [{ title: 'English ELP', cat: 'language' }],
+        fri: [{ title: 'English ELP', cat: 'language' }],
+        sat: [{ title: 'តាមទាន់ ELP អានបន្ថែម', cat: 'language' }],
+        sun: [{ title: 'សម្រាក / ទំនេរ', cat: 'rest' }]
+      },
+      {
+        time: '13:00-14:00',
+        mon: [{ title: 'Transit & បាយថ្ងៃ', sub: 'Tight buffer', cat: 'rest' }],
+        tue: [{ title: 'Transit & បាយថ្ងៃ', sub: 'Tight buffer', cat: 'rest' }],
+        wed: [{ title: 'Transit & បាយថ្ងៃ', sub: 'Tight buffer', cat: 'rest' }],
+        thu: [{ title: 'Transit & បាយថ្ងៃ', sub: 'Tight buffer', cat: 'rest' }],
+        fri: [{ title: 'Transit & បាយថ្ងៃ', sub: 'Tight buffer', cat: 'rest' }],
+        sat: [{ title: 'Lunch & សម្រាក', cat: 'rest' }],
+        sun: [{ title: 'សម្រាក / ទំនេរ', cat: 'rest' }]
+      },
+      {
+        time: '14:00-15:30',
+        mon: [{ title: 'Core Java Programming', sub: 'Mr. Chi Kuong', cat: 'rupp' }],
+        tue: [{ title: 'Data Structures & Algo I', sub: 'Dr. Chor Chandara', cat: 'rupp' }],
+        wed: [{ title: 'Academic English', sub: 'Ms. Nguon Ramna', cat: 'language' }],
+        thu: [{ title: 'Essential Data Comm.', sub: 'Mr. Khiev Sopheaktra', cat: 'rupp' }],
+        fri: [{ title: 'Database Systems Design', sub: 'Mr. Meng Hann (Lab 202)', cat: 'rupp' }],
+        sat: [{ title: 'Computer Architecture', sub: 'Ms. Svoeuy Sivuthary', cat: 'rupp' }],
+        sun: [{ title: 'សម្រាក / ទំនេរ', cat: 'rest' }]
+      },
+      {
+        time: '15:45-17:15',
+        mon: [{ title: 'Database Systems Design', sub: 'Mr. Meng Hann', cat: 'rupp' }],
+        tue: [{ title: 'Essential Data Comm.', sub: 'Mr. Khiev Sopheaktra', cat: 'rupp' }],
+        wed: [{ title: 'Computer Architecture', sub: 'Ms. Svoeuy Sivuthary', cat: 'rupp' }],
+        thu: [{ title: 'Data Structures & Algo I', sub: 'Dr. Chor Chandara', cat: 'rupp' }],
+        fri: [{ title: 'Core Java Programming', sub: 'Mr. Chi Kuong (Lab 202)', cat: 'rupp' }],
+        sat: [{ title: 'Academic English', sub: 'Ms. Nguon Ramna', cat: 'language' }],
+        sun: [{ title: 'សម្រាក / ទំនេរ', cat: 'rest' }]
+      },
+      {
+        time: '17:15-19:00',
+        mon: [{ title: 'Dinner & ទៅថ្នាក់ Dev', cat: 'rest' }],
+        tue: [{ title: 'Dinner & ទៅថ្នាក់ Dev', cat: 'rest' }],
+        wed: [{ title: 'Dinner & ទៅថ្នាក់ Dev', cat: 'rest' }],
+        thu: [{ title: 'Dinner & ទៅថ្នាក់ Dev', cat: 'rest' }],
+        fri: [{ title: 'Weekly Recap & បម្រុងទុក', cat: 'rupp' }],
+        sat: [{ title: 'Weekly Assignment', cat: 'rupp' }],
+        sun: [{ title: 'កិច្ចការសាលា & រំលឹកមេរៀន', timeLabel: '18:00-19:30', cat: 'rupp' }]
+      },
+      {
+        time: '19:15-20:30',
+        mon: [{ title: 'Full-Stack Developer', cat: 'coding' }],
+        tue: [{ title: 'Full-Stack Developer', cat: 'coding' }],
+        wed: [{ title: 'Full-Stack Developer', cat: 'coding' }],
+        thu: [{ title: 'Full-Stack Developer', cat: 'coding' }],
+        fri: [{ title: 'គំរូ Web / UI តូច', cat: 'uxui' }],
+        sat: [{ title: 'គំរូ Web / UI តូច', cat: 'uxui' }],
+        sun: [{ title: 'សរសេរកូដ Full-Stack', timeLabel: '19:30-21:00', cat: 'coding' }]
+      },
+      {
+        time: '20:30-23:45',
+        mon: [
+          { timeLabel: '20:30-21:00', title: 'Rest / Shower / អាហារសម្រន់', cat: 'rest' },
+          { timeLabel: '21:00-22:45', title: 'Java & DB Lab + កូដ', cat: 'coding' },
+          { timeLabel: '22:45-23:45', title: 'Research CS + ភាសា', sub: '30 នាទី Research / 30 នាទី ភាសា', cat: 'language' }
+        ],
+        tue: [
+          { timeLabel: '20:30-21:00', title: 'Rest / Shower / អាហារសម្រន់', cat: 'rest' },
+          { timeLabel: '21:00-22:45', title: 'DSA I & Net Lab + កូដ', cat: 'coding' },
+          { timeLabel: '22:45-23:45', title: 'Research CS + ភាសា', cat: 'language' }
+        ],
+        wed: [
+          { timeLabel: '20:30-21:00', title: 'Rest / Shower / អាហារសម្រន់', cat: 'rest' },
+          { timeLabel: '21:00-22:45', title: 'Comp. Arch & Java + កូដ', cat: 'coding' },
+          { timeLabel: '22:45-23:45', title: 'Research CS + ភាសា', cat: 'language' }
+        ],
+        thu: [
+          { timeLabel: '20:30-21:00', title: 'Rest / Shower / អាហារសម្រន់', cat: 'rest' },
+          { timeLabel: '21:00-22:45', title: 'DSA I & DB + កូដ', cat: 'coding' },
+          { timeLabel: '22:45-23:45', title: 'Research CS + ភាសា', cat: 'language' }
+        ],
+        fri: [
+          { timeLabel: '20:30-21:00', title: 'Rest / Shower / អាហារសម្រន់', cat: 'rest' },
+          { timeLabel: '21:00-22:45', title: 'Git/Vercel & Lab 202', cat: 'coding' },
+          { timeLabel: '22:45-23:45', title: 'Research + ភាសា', sub: 'ត្រៀមសប្តាហ៍ក្រោយ', cat: 'language' }
+        ],
+        sat: [
+          { timeLabel: '20:30-21:00', title: 'Rest / Shower / អាហារសម្រន់', cat: 'rest' },
+          { timeLabel: '21:00-22:45', title: 'គម្រោងកូដ / Refactor', cat: 'coding' },
+          { timeLabel: '22:45-23:45', title: 'Research & ពាក្យថ្មី ចិន / អង់គ្លេស', cat: 'language' }
+        ],
+        sun: [
+          { timeLabel: '21:00-21:30', title: 'សម្រាកខ្លី / អាហារសម្រន់', cat: 'rest' },
+          { timeLabel: '21:30-22:45', title: 'UX/UI Design (Figma)', cat: 'uxui' },
+          { timeLabel: '22:45-23:30', title: 'Research & ភាសា', cat: 'language' }
+        ]
+      },
+      {
+        time: '23:45-01:00',
+        mon: [{ title: 'UX/UI Design', sub: 'Wireframe & User Flow', cat: 'uxui' }],
+        tue: [{ title: 'Coding', sub: 'HTML/Tailwind & JS', cat: 'coding' }],
+        wed: [{ title: 'UX/UI Design', sub: 'Design System & Prototype', cat: 'uxui' }],
+        thu: [{ title: 'Coding', sub: 'React / Vite & Grid', cat: 'coding' }],
+        fri: [{ title: 'UX/UI Design', sub: 'UI Polish & Portfolio', cat: 'uxui' }],
+        sat: [{ title: 'Coding', sub: 'Build & Git/Vercel', cat: 'coding' }],
+        sun: [{ title: 'រៀបចំកាបូប & គេង', timeLabel: '23:30-00:00', cat: 'rest' }]
+      }
+    ];
+
+    const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let selectedDay = dayMap[getPhnomPenhNow().getDay()];
+    const todayKey = selectedDay;
+
+    function getPhnomPenhNow() {
+      const now = new Date();
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      return new Date(utc + 7 * 3600000);
+    }
+
+    function updateLiveClock() {
+      const el = document.getElementById('live-clock-text');
+      if (!el) return;
+      const now = getPhnomPenhNow();
+      const d = DAYS.find((x) => x.key === dayMap[now.getDay()]);
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      el.textContent = `Phnom Penh • ${d ? d.km : ''} ${hh}:${mm}`;
+    }
+
+    function isCurrentTimeSlot(rangeStr) {
+      if (!rangeStr || !rangeStr.includes('-')) return false;
+      const now = getPhnomPenhNow();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const [start, end] = rangeStr.split('-').map((t) => {
+        const [h, m] = t.trim().split(':').map(Number);
+        return h * 60 + m;
+      });
+      return end < start ? (mins >= start || mins < end) : (mins >= start && mins < end);
+    }
+
+    function matchesCriteria(item) {
+      const catOk = activeFilter === 'all' || item.cat === activeFilter;
+      const q = searchQuery.toLowerCase();
+      const textOk = !q || item.title.toLowerCase().includes(q) || (item.sub && item.sub.toLowerCase().includes(q));
+      return catOk && textOk;
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function renderFilterPills() {
+      const container = document.getElementById('filter-pills');
+      const allActive = activeFilter === 'all';
+      const pills = [
+        `<button type="button" onclick="setFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+          allActive ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }">ទាំងអស់ (All)</button>`
+      ];
+      Object.entries(CATEGORIES).forEach(([key, cfg]) => {
+        const isActive = activeFilter === key;
+        pills.push(
+          `<button type="button" onclick="setFilter('${key}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+            isActive ? cfg.pillActive : cfg.pillIdle
+          }"><span>${cfg.icon}</span><span>${cfg.label}</span></button>`
+        );
+      });
+      container.innerHTML = pills.join('');
+    }
+
+    function renderTableHeader() {
+      const thead = document.getElementById('schedule-thead');
+      const cols = DAYS.map((d) => {
+        const isToday = d.key === todayKey;
+        return `<th class="py-3 px-2.5 text-center border-r border-slate-200/80 last:border-r-0 ${isToday ? 'today-header' : 'bg-slate-50/90 text-slate-800'}">
+          <div class="font-bold text-xs">${d.km}</div>
+          <div class="text-[10px] font-medium opacity-70">${d.en}</div>
+        </th>`;
+      }).join('');
+      thead.innerHTML = `<tr class="border-b border-slate-200">
+        <th class="py-3 px-2 text-center bg-slate-100 text-slate-800 font-bold text-xs border-r border-slate-200 sticky left-0 z-20 w-24">ម៉ោង</th>
+        ${cols}
+      </tr>`;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('schedule-tbody');
+      const filtering = activeFilter !== 'all' || searchQuery.length > 0;
+      tbody.innerHTML = SCHEDULE_DATA.map((row, rowIndex) => {
+        const isNowRow = isCurrentTimeSlot(row.time);
+        const dayCells = DAYS.map((day) => {
+          const isToday = day.key === todayKey;
+          const items = row[day.key] || [];
+          const blocks = items.map((item) => {
+            const style = CATEGORIES[item.cat];
+            const isMatch = matchesCriteria(item);
+            const stateClass = filtering ? (isMatch ? 'highlighted ring-1 ring-inset ring-slate-900/10' : 'dimmed') : '';
+            const timeVal = item.timeLabel || row.time;
+            return `
+              <div
+                onclick="openDetailModal('${day.key}', '${escapeAttr(timeVal)}', '${escapeAttr(item.title)}', '${escapeAttr(item.sub)}', '${item.cat}')"
+                class="schedule-item rounded-xl p-2 ${style.card} ${stateClass}"
+                title="ចុចមើលព័ត៌មានលម្អិត"
+              >
+                ${item.timeLabel ? `<div class="text-[9.5px] font-bold opacity-75 mb-0.5">${item.timeLabel}</div>` : ''}
+                <div class="font-semibold text-[11px] leading-tight">${item.title}</div>
+                ${item.sub ? `<div class="mt-0.5 text-[10px] opacity-80 leading-tight">${item.sub}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+          return `<td class="p-1.5 border-r border-slate-200/80 last:border-r-0 align-top ${isToday ? 'today-cell' : ''}">
+            <div class="flex flex-col gap-1.5">${blocks}</div>
+          </td>`;
+        }).join('');
+        return `<tr style="animation-delay:${Math.min(rowIndex * 35, 380)}ms" class="animate-in hover:bg-slate-50/40 transition-colors ${isNowRow ? 'active-row' : ''}">
+          <td class="py-2.5 px-2 text-center font-bold text-slate-700 bg-slate-50/95 border-r border-slate-200 sticky left-0 z-10 whitespace-nowrap align-middle">
+            ${row.time}
+            ${isNowRow ? '<div class="no-print text-[8.5px] font-bold uppercase text-indigo-600 mt-0.5">Now</div>' : ''}
+          </td>
+          ${dayCells}
+        </tr>`;
+      }).join('');
+    }
+
+    function renderDayTabs() {
+      const container = document.getElementById('day-tabs');
+      container.innerHTML = DAYS.map((d) => {
+        const active = d.key === selectedDay;
+        return `<button type="button" onclick="selectDay('${d.key}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+          active ? 'bg-indigo-600 text-white border-indigo-600 shadow' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }">${d.km} ${d.key === todayKey ? '• ថ្ងៃនេះ' : ''}</button>`;
+      }).join('');
+    }
+
+    function renderDailyCards() {
+      const container = document.getElementById('daily-cards');
+      const filtering = activeFilter !== 'all' || searchQuery.length > 0;
+      const cards = [];
+      let idx = 0;
+      SCHEDULE_DATA.forEach((row) => {
+        (row[selectedDay] || []).forEach((item) => {
+          const style = CATEGORIES[item.cat];
+          const isMatch = matchesCriteria(item);
+          const stateClass = filtering ? (isMatch ? 'highlighted' : 'dimmed') : '';
+          const timeVal = item.timeLabel || row.time;
+          const delay = Math.min(idx * 35, 320);
+          idx++;
+          cards.push(`
+            <div
+              onclick="openDetailModal('${selectedDay}', '${escapeAttr(timeVal)}', '${escapeAttr(item.title)}', '${escapeAttr(item.sub)}', '${item.cat}')"
+              style="animation-delay:${delay}ms"
+              class="animate-in schedule-item rounded-2xl p-4 flex items-start justify-between gap-3 ${style.card} ${stateClass}"
+            >
+              <div>
+                <div class="text-xs font-bold opacity-75 mb-1">${timeVal}</div>
+                <h3 class="text-sm font-bold leading-snug">${item.title}</h3>
+                ${item.sub ? `<p class="text-xs opacity-85 mt-0.5">${item.sub}</p>` : ''}
+              </div>
+              <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold ${style.badge}">
+                <span>${style.icon}</span>
+                <span>${style.label}</span>
+              </span>
+            </div>
+          `);
+        });
+      });
+      container.innerHTML = cards.join('');
+    }
+
+    function setFilter(cat) {
+      activeFilter = cat;
+      renderFilterPills();
+      renderTable();
+      renderDailyCards();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim();
+      renderTable();
+      renderDailyCards();
+    }
+
+    function selectDay(dayKey) {
+      selectedDay = dayKey;
+      renderDayTabs();
+      renderDailyCards();
+    }
+
+    function switchView(view) {
+      const weekly = document.getElementById('weekly-view');
+      const daily = document.getElementById('daily-view');
+      const bWeekly = document.getElementById('btn-weekly');
+      const bDaily = document.getElementById('btn-daily');
+      if (view === 'weekly') {
+        weekly.classList.remove('hidden');
+        daily.classList.add('hidden');
+        bWeekly.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-950 shadow transition-all cursor-pointer';
+        bDaily.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/10 transition-all cursor-pointer';
+      } else {
+        weekly.classList.add('hidden');
+        daily.classList.remove('hidden');
+        bDaily.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-950 shadow transition-all cursor-pointer';
+        bWeekly.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/10 transition-all cursor-pointer';
+      }
+    }
+
+    function openDetailModal(dayKey, timeStr, title, sub, cat) {
+      const style = CATEGORIES[cat] || CATEGORIES.rupp;
+      const d = DAYS.find((x) => x.key === dayKey) || { km: dayKey, en: '' };
+      const body = document.getElementById('modal-body');
+      body.innerHTML = `
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-3 ${style.badge}">
+          <span>${style.icon}</span>
+          <span>${style.label}</span>
+        </div>
+        <h3 class="text-lg font-extrabold text-slate-900 leading-snug pr-6">${title}</h3>
+        ${sub ? `<p class="mt-1.5 text-sm text-slate-600">${sub}</p>` : ''}
+        <div class="mt-5 grid grid-cols-2 gap-3 text-xs">
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+            <div class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">ថ្ងៃ / Day</div>
+            <div class="mt-0.5 font-bold text-slate-800">${d.km} (${d.en})</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+            <div class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">ម៉ោង / Time</div>
+            <div class="mt-0.5 font-bold text-slate-800">${timeStr}</div>
+          </div>
+          <div class="col-span-2 rounded-xl bg-indigo-50/70 border border-indigo-100 p-3">
+            <div class="text-indigo-500 font-semibold uppercase tracking-wider text-[10px]">ទីតាំង / Location</div>
+            <div class="mt-0.5 font-bold text-indigo-950">${cat === 'rupp' ? 'បន្ទប់ 203 (Lab 202) អគារ B — RUPP' : 'Self-Study / Class / Home'}</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="mt-5 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-all cursor-pointer">
+          បិទ / Close
+        </button>
+      `;
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDetailModal();
+    });
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
+      const bar = document.getElementById('scroll-progress');
+      if (bar) bar.style.width = `${pct}%`;
+
+      const scrollBtn = document.getElementById('scroll-top-btn');
+      if (scrollBtn) {
+        if (scrollTop > 240) {
+          scrollBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
+        } else {
+          scrollBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
+        }
+      }
+    });
+
+    function initApp() {
+      updateLiveClock();
+      setInterval(updateLiveClock, 30000);
+      renderFilterPills();
+      renderTableHeader();
+      renderTable();
+      renderDayTabs();
+      renderDailyCards();
+      if (window.innerWidth < 768) {
+        switchView('daily');
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
